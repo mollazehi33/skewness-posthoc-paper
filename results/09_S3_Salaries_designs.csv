@@ -1,0 +1,4 @@
+"group","balanced","positive","negative","rule","rule_min10"
+"AsstProf",20,10,30,5,10
+"AssocProf",20,20,20,7,10
+"Prof",20,30,10,50,40

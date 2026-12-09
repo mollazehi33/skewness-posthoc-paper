@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article."
+title: "Skewness in Pairwise Welch Comparisons: R code"
+version: 1.0.0
+date-released: 2026-12-09
+license: MIT
+authors:
+  - family-names: Mollazehi
+    given-names: Mohammad
+    affiliation: "Lusail University"
+    orcid: "https://orcid.org/0000-0001-9906-9718"
+  - family-names: Abdel-Salam
+    given-names: "Abdel-Salam G."
+    affiliation: "Qatar University"
+    orcid: "https://orcid.org/0000-0003-4905-6489"
+preferred-citation:
+  type: article
+  title: "Skewness in Pairwise Welch Comparisons: Valid Edgeworth Expansions, a Robustness Curve and Directional Error in the Games–Howell Procedure"
+  authors:
+    - family-names: Mollazehi
+      given-names: Mohammad
+    - family-names: Abdel-Salam
+      given-names: "Abdel-Salam G."
+  year: 2026
