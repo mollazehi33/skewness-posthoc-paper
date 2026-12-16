@@ -9,8 +9,9 @@
 ##   balanced        equal group sizes
 ##   positive        larger groups for the more variable populations
 ##   negative        smaller groups for the more variable populations
-##   rule            n_g proportional to sigma_g^(3/2) |gamma_g|^(1/2)
-##   rule_min10      the same rule with at least 10 observations per group
+##   rule            n_g proportional to sigma_g^(3/2) |gamma_g|^(1/2), minimum 5
+##                   (a heuristic when the skewnesses differ in sign)
+##   rule_min10      the same heuristic with a minimum of 10 per group
 ## For each design the script gives the population pairwise skewness
 ## coefficients gamma_D, the first-order predicted one-sided rates, and the
 ## resampled rates of the Welch tests and of the Games-Howell procedure
@@ -79,25 +80,40 @@ write.csv(pmom, paste0("results/09_S3_", dataset, "_population.csv"), row.names 
 ## Designs (same total N)
 ## ---------------------------------------------------------------------
 sd_rank <- rank(pmom$sd, ties.method = "first")     # 1 = least variable
+
+## allocation n_g proportional to w_g with a minimum per group: groups below
+## the minimum get exactly the minimum, the rest of N is shared among the
+## others in proportion to w, and largest-remainder rounding keeps the
+## total at exactly N
+alloc_floor <- function(w, N, minimum) {
+  k <- length(w); fixed <- rep(FALSE, k); n <- N * w / sum(w)
+  repeat {
+    low <- !fixed & n < minimum
+    if (!any(low)) break
+    fixed <- fixed | low
+    n[fixed]  <- minimum
+    n[!fixed] <- (N - minimum * sum(fixed)) * w[!fixed] / sum(w[!fixed])
+  }
+  r <- floor(n); short <- N - sum(r)
+  if (short > 0) {
+    ord <- order(n - r, decreasing = TRUE)
+    r[ord[seq_len(short)]] <- r[ord[seq_len(short)]] + 1
+  }
+  r
+}
+## heuristic weights: |gamma_g| is used because the skewnesses differ in sign
+## (Proposition 1(c)); the exact rule of Remark 5 needs same-sign skewnesses
+w_rule <- pmom$sd^1.5 * abs(pmom$skewness)^0.5
+
 designs <- list(
-  balanced = rep(round(N / k), k),
-  positive = sort(sizes)[sd_rank],                  # most variable gets largest n
-  negative = sort(sizes, decreasing = TRUE)[sd_rank],  # most variable gets smallest n
-  rule     = {w <- pmom$sd^1.5 * abs(pmom$skewness)^0.5
-              n <- pmax(5, round(N * w / sum(w))); n},
-  ## the same rule with a floor of 10 per group: groups below the floor get
-  ## 10, and the rest of N is shared among the others in proportion to w
-  rule_min10 = {w <- pmom$sd^1.5 * abs(pmom$skewness)^0.5
-                fixed <- rep(FALSE, k); n <- N * w / sum(w)
-                repeat {
-                  low <- !fixed & n < 10
-                  if (!any(low)) break
-                  fixed <- fixed | low
-                  n[fixed] <- 10
-                  n[!fixed] <- (N - 10 * sum(fixed)) * w[!fixed] / sum(w[!fixed])
-                }
-                round(n)}
+  balanced   = rep(round(N / k), k),
+  positive   = sort(sizes)[sd_rank],                  # most variable gets largest n
+  negative   = sort(sizes, decreasing = TRUE)[sd_rank],  # most variable gets smallest n
+  rule       = alloc_floor(w_rule, N, 5),
+  rule_min10 = alloc_floor(w_rule, N, 10)
 )
+stopifnot(all(sapply(designs, sum) == N))             # every design uses exactly N
+
 alloc_tab <- data.frame(group = names(grp), do.call(cbind, designs))
 cat("\nGroup sizes under each design (total N =", N, ")\n")
 print(alloc_tab, row.names = FALSE)
@@ -195,8 +211,8 @@ write.csv(fam, paste0("results/09_S3_", dataset, "_family.csv"), row.names = FAL
 ## (one journal column, 3.5 in wide; 400 dpi)
 ## ---------------------------------------------------------------------
 lab_d <- c(balanced = "Balanced", positive = "Positive pairing",
-           negative = "Negative pairing", rule = "Rule, no floor",
-           rule_min10 = "Rule, at least 10")
+           negative = "Negative pairing", rule = "Rule, minimum 5",
+           rule_min10 = "Rule, minimum 10")
 pch_d <- c(balanced = 1, positive = 2, negative = 16, rule = 4, rule_min10 = 15)
 col_d <- c(balanced = "grey35", positive = "grey35", negative = "#c0392b",
            rule = "#1f5fa8", rule_min10 = "#1f5fa8")

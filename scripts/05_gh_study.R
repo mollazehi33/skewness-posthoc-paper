@@ -1,11 +1,13 @@
 # =============================================================
 # scripts/05_gh_study.R
 # Study D: Games-Howell with k = 3 and k = 4 skewed groups.
-#   - Is the TWO-SIDED familywise error protected (as the symmetry
-#     argument predicts), whatever the design?
+#   - How does the TWO-SIDED familywise error compare with its Gaussian
+#     limit (Proposition 2.1; see scripts/07 and R/gaussian_limit.R)?
 #   - Is the DIRECTIONAL familywise error unbalanced, even when every
 #     pair is on its robustness curve ("curve" designs)?
 # "balanced_identical" is a control: by symmetry its imbalance is 0.
+# Each replicate is tested with estimated df (the procedure as used) and
+# with fixed thresholds at the population df (what the theory covers).
 #
 # Run:  source("scripts/05_gh_study.R")
 # Time: with B = 2e5, roughly 15-30 minutes. When the pattern is clear,
